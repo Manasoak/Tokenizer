@@ -1,4 +1,3 @@
-ids=[1, 2, 3, 1, 2,6,7,8,2]
 def get_stats(ids):
     counts={}
     
@@ -25,3 +24,43 @@ def merge(ids,pair,new_id):
     return new_ids
 
 
+def train(text,vocab_size):
+    ids=list(text.encode("utf-8"))
+    original_len=len(ids)
+    num_merges=vocab_size-256
+    merges={}
+
+    for i in range(num_merges):
+        stats=get_stats(ids)
+        pair=max(stats,key=stats.get)
+        new_id=256+i
+        ids=merge(ids,pair,new_id)
+        merges[pair]=new_id
+
+    ratio=original_len/len(ids)
+    return merges,ratio
+
+def build_vocab(merges):
+    vocab={i:bytes([i]) for i in range(256)}
+    for(p0,p1),new_id in merges.items():
+        vocab[new_id]=vocab[p0]+vocab[p1]
+    return vocab
+
+def decode(ids,vocab):
+    raw=b"".join([vocab[i] for i in ids])
+    text=raw.decode("utf-8",errors="replace")
+    return text
+
+if __name__ == "__main__":
+    text = open("data/train.txt", encoding="utf-8").read()
+    merges, ratio = train(text, 300)
+
+    for pair, new_id in list(merges.items())[:10]:
+        print(pair, "->", new_id)
+    print("compression ratio:", ratio)
+
+    vocab=build_vocab(merges)
+    for token_id in range(256,266):
+        print(token_id,"->",vocab[token_id])
+
+    
