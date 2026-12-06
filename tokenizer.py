@@ -51,6 +51,20 @@ def decode(ids,vocab):
     text=raw.decode("utf-8",errors="replace")
     return text
 
+def encode(text,merges):
+    ids=list(text.encode("utf-8"))
+
+    while len(ids)>=2:
+        stats=get_stats(ids)
+        pair=min(stats,key=lambda p:merges.get(p,float("inf")))
+        if pair not in merges:
+            break
+        new_id=merges[pair]
+        ids=merge(ids,pair,new_id)
+    return ids
+
+
+
 if __name__ == "__main__":
     text = open("data/train.txt", encoding="utf-8").read()
     merges, ratio = train(text, 300)
@@ -63,4 +77,4 @@ if __name__ == "__main__":
     for token_id in range(256,266):
         print(token_id,"->",vocab[token_id])
 
-    
+   
