@@ -1,6 +1,8 @@
+import time
+
 def get_stats(ids):
     counts={}
-    
+
     for i in range(len(ids)-1):
         pair=(ids[i],ids[i+1])
         if pair not in counts:
@@ -64,17 +66,21 @@ def encode(text,merges):
     return ids
 
 
-
 if __name__ == "__main__":
     text = open("data/train.txt", encoding="utf-8").read()
-    merges, ratio = train(text, 300)
+    print("characters:", len(text))
+    print("bytes     :", len(text.encode("utf-8")))
 
-    for pair, new_id in list(merges.items())[:10]:
-        print(pair, "->", new_id)
-    print("compression ratio:", ratio)
+    start = time.time()
+    vocab_size = 500
+    merges, ratio = train(text, vocab_size)
+    print(f"\ntraining took {time.time() - start:.1f}s")
+    print("number of merges:", len(merges))
+    print("compression ratio:", round(ratio, 2))
 
-    vocab=build_vocab(merges)
-    for token_id in range(256,266):
-        print(token_id,"->",vocab[token_id])
+    vocab = build_vocab(merges)
+    print("vocab size:", len(vocab))
 
-   
+    print("\nLEARNED TOKENS")
+    for pair, new_id in merges.items():
+        print(f"{new_id}: {pair[0]} + {pair[1]}  ->  {vocab[new_id]}")
