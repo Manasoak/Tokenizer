@@ -36,8 +36,8 @@ text --encode--> [token IDs] --decode--> same text
 ## How to run
 
 ```bash
-git clone <your-repo-url>
-cd <your-repo-folder>
+git clone https://github.com/Manasoak/Tokenizer
+cd Tokenizer
 python -m venv venv
 source venv/bin/activate          # Windows: venv\Scripts\activate
 pip install -r requirements.txt
